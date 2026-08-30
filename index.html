@@ -20,7 +20,7 @@
             --success: #28a745;
             --error: #dc3545;
             --border: var(--tg-theme-hint-color, #e0e0e0);
-            --explanation-bg: rgba(23, 162, 184, 0.1); /* RGBA para que se adapte al modo oscuro */
+            --explanation-bg: rgba(23, 162, 184, 0.1); 
             --btn-text: var(--tg-theme-button-text-color, #ffffff);
         }
         
@@ -31,7 +31,6 @@
             line-height: 1.6;
             margin: 0;
             padding: 15px;
-            /* Evitar rebotes excesivos en iOS */
             overscroll-behavior-y: none;
         }
 
@@ -110,7 +109,7 @@
             display: flex;
             align-items: center;
             margin-bottom: 8px;
-            padding: 12px; /* Área táctil ampliada para móviles */
+            padding: 12px;
             border-radius: 8px;
             background-color: rgba(128, 128, 128, 0.05);
             border: 1px solid transparent;
@@ -157,7 +156,6 @@
             border-radius: 6px;
             background-color: var(--background);
             color: var(--text);
-            /* Evitar zoom en iOS */
             -webkit-appearance: none;
         }
         
@@ -192,7 +190,7 @@
             cursor: pointer;
             font-size: 0.95em;
             font-weight: bold;
-            width: 100%; /* Mejor en móviles */
+            width: 100%;
             transition: opacity 0.3s;
         }
 
@@ -216,7 +214,6 @@
             margin-bottom: 8px;
         }
 
-        /* Botón final para web (Se oculta si Telegram MainButton está activo) */
         .submit-btn {
             display: block;
             width: 100%;
@@ -272,13 +269,15 @@
 </div>
 
 <script>
-    // Se inicializa Telegram Web App si está disponible
+    // Inicialización y validación estricta para Telegram
     const tg = window.Telegram ? window.Telegram.WebApp : null;
+    
+    // Validamos que la plataforma no sea 'unknown' (que es lo que devuelve en un navegador de PC normal)
+    const isTelegramApp = tg && tg.platform && tg.platform !== "unknown";
 
-    if (tg) {
-        tg.expand(); // Expande la app para ocupar toda la pantalla del móvil
+    if (isTelegramApp) {
+        tg.expand(); 
         
-        // Configura el botón principal nativo de Telegram
         tg.MainButton.text = "VERIFICAR CALIFICACIÓN";
         tg.MainButton.color = tg.themeParams.button_color || "#0056b3";
         tg.MainButton.textColor = tg.themeParams.button_text_color || "#ffffff";
@@ -288,7 +287,7 @@
             checkAllAnswers();
         });
 
-        // Ocultar el botón HTML genérico ya que usaremos el nativo de Telegram
+        // Ocultar el botón HTML solo si estamos 100% seguros de que estamos dentro de Telegram
         document.getElementById('submitBtn').style.display = 'none';
     }
 
@@ -715,7 +714,7 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
         
         // Notificación opcional de Telegram si se desea interactuar con el bot
-        if (tg) {
+        if (isTelegramApp) {
             tg.HapticFeedback.notificationOccurred('success');
         }
     }
