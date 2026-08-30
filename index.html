@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <!-- Bloqueo de zoom para mejorar la experiencia en móviles -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Guía de Estudio - Auxiliar Farmacéutico (SAP)</title>
+    
+    <!-- SDK de Telegram Web Apps -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+    <style>
+        :root {
+            /* Variables vinculadas al tema dinámico de Telegram (modo oscuro/claro) con colores por defecto de respaldo */
+            --primary: var(--tg-theme-button-color, #0056b3);
+            --secondary: #17a2b8;
+            --background: var(--tg-theme-bg-color, #f4f7f6);
+            --card-bg: var(--tg-theme-secondary-bg-color, #ffffff);
+            --text: var(--tg-theme-text-color, #333333);
+            --success: #28a745;
+            --error: #dc3545;
+            --border: var(--tg-theme-hint-color, #e0e0e0);
+            --explanation-bg: rgba(23, 162, 184, 0.1); /* RGBA para que se adapte al modo oscuro */
+            --btn-text: var(--tg-theme-button-text-color, #ffffff);
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+            margin: 0;
+            padding: 15px;
+            /* Evitar rebotes excesivos en iOS */
+            overscroll-behavior-y: none;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 1.5em;
+        }
+        
+        p.subtitle {
+            text-align: center;
+            color: var(--tg-theme-hint-color, #666);
+            margin-bottom: 20px;
+            font-size: 0.9em;
+        }
+
+        .mode-controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 12px 10px;
+            font-size: 0.9em;
+            font-weight: bold;
+            border: 2px solid var(--primary);
+            background-color: var(--card-bg);
+            color: var(--primary);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .mode-btn:hover {
+            opacity: 0.8;
+        }
+
+        .mode-btn.active {
+            background-color: var(--primary);
+            color: var(--btn-text);
+        }
+
+        .question-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border: 1px solid var(--border);
+        }
+
+        .question-title {
+            font-weight: 600;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+        }
+
+        .options-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            padding: 12px; /* Área táctil ampliada para móviles */
+            border-radius: 8px;
+            background-color: rgba(128, 128, 128, 0.05);
+            border: 1px solid transparent;
+            transition: background-color 0.2s;
+        }
+
+        .option-item input {
+            margin-right: 12px;
+            cursor: pointer;
+            width: 22px;
+            height: 22px;
+            accent-color: var(--primary);
+        }
+
+        .option-item label {
+            cursor: pointer;
+            flex-grow: 1;
+            font-size: 0.95em;
+        }
+
+        .order-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .order-item {
+            display: flex;
+            align-items: center;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            margin-bottom: 10px;
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        .order-input {
+            width: 50px;
+            height: 40px;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-right: 15px;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            background-color: var(--background);
+            color: var(--text);
+            /* Evitar zoom en iOS */
+            -webkit-appearance: none;
+        }
+        
+        .order-input:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        .order-text {
+            flex-grow: 1;
+            font-size: 0.95em;
+        }
+
+        .correct {
+            background-color: rgba(40, 167, 69, 0.15) !important;
+            border-color: var(--success) !important;
+        }
+
+        .incorrect {
+            background-color: rgba(220, 53, 69, 0.15) !important;
+            border-color: var(--error) !important;
+        }
+
+        .validate-btn {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 12px 20px;
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: bold;
+            width: 100%; /* Mejor en móviles */
+            transition: opacity 0.3s;
+        }
+
+        .validate-btn:active {
+            opacity: 0.7;
+        }
+        
+        .explanation-box {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            background-color: var(--explanation-bg);
+            border-left: 4px solid var(--primary);
+            border-radius: 6px;
+            font-size: 0.9em;
+        }
+        
+        .explanation-title {
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        /* Botón final para web (Se oculta si Telegram MainButton está activo) */
+        .submit-btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            background-color: var(--primary);
+            color: var(--btn-text);
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            margin-bottom: 30px;
+        }
+
+        .score-display {
+            text-align: center;
+            font-size: 1.4em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: var(--primary);
+            display: none;
+            padding: 15px;
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            border: 1px solid var(--primary);
+        }
+        
+        .help-text {
+            font-size: 0.85em;
+            color: var(--tg-theme-hint-color, #888);
+            margin-top: -10px;
+            margin-bottom: 15px;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>EVALUACIÓN SAP - SAFE</h1>
+    <p class="subtitle">Guía de Estudio de Operaciones</p>
+
+    <div class="mode-controls">
+        <button id="btn-original" class="mode-btn active" onclick="setMode(false)">Orden Original</button>
+        <button id="btn-random" class="mode-btn" onclick="setMode(true)">Modo Aleatorio</button>
+    </div>
+
+    <div id="score" class="score-display"></div>
+    <div id="quiz-container"></div>
+
+    <button id="submitBtn" class="submit-btn" onclick="checkAllAnswers()">Verificar Calificación Final</button>
+</div>
+
+<script>
+    // Se inicializa Telegram Web App si está disponible
+    const tg = window.Telegram ? window.Telegram.WebApp : null;
+
+    if (tg) {
+        tg.expand(); // Expande la app para ocupar toda la pantalla del móvil
+        
+        // Configura el botón principal nativo de Telegram
+        tg.MainButton.text = "VERIFICAR CALIFICACIÓN";
+        tg.MainButton.color = tg.themeParams.button_color || "#0056b3";
+        tg.MainButton.textColor = tg.themeParams.button_text_color || "#ffffff";
+        tg.MainButton.show();
+        
+        tg.MainButton.onClick(() => {
+            checkAllAnswers();
+        });
+
+        // Ocultar el botón HTML genérico ya que usaremos el nativo de Telegram
+        document.getElementById('submitBtn').style.display = 'none';
+    }
+
+    const examData = [
+        {
+            type: "multi",
+            question: "Los campos obligatorios que solicita la transacción CO60 para buscar 'Instrucciones de Producción' con variante son:",
+            options: [
+                { text: "CENTRO", isCorrect: true },
+                { text: "TIPO DE PACIENTE", isCorrect: false },
+                { text: "PISO", isCorrect: false },
+                { text: "RECURSO", isCorrect: true },
+                { text: "FECHA DE INICIO PROGRAMADO", isCorrect: true }
+            ]
+        },
+        {
+            type: "multi",
+            question: "Transacciones para crear un lote de inspección para muestreos microbiológicos son:",
+            options: [
+                { text: "QA01", isCorrect: true },
+                { text: "QA33", isCorrect: true },
+                { text: "ZPPSF14", isCorrect: false },
+                { text: "VL10A", isCorrect: false },
+                { text: "MIGO", isCorrect: false }
+            ]
+        },
+        {
+            type: "multi",
+            question: "Transacciones para verificar la existencia de insumos y materiales para la preparación de mezclas estériles:",
+            options: [
+                { text: "MMBE", isCorrect: true },
+                { text: "ZPPSF14", isCorrect: false },
+                { text: "VL06F", isCorrect: false },
+                { text: "MB52", isCorrect: true },
+                { text: "MB1A", isCorrect: false }
+            ]
+        },
+        {
+            type: "single",
+            question: "¿En qué estatus queda la orden de proceso en la CO60 cuando se termina una mezcla y no se le da Cerrar?",
+            options: [
+                { text: "Nuevo", isCorrect: false },
+                { text: "En tratamiento", isCorrect: true },
+                { text: "Concluido", isCorrect: false }
+            ]
+        },
+        {
+            type: "single",
+            question: "Al validar el acondicionado de una mezcla, ¿Qué sucede de acuerdo a la clase de movimiento?",
+            options: [
+                { text: "Se planea para su preparación", isCorrect: false },
+                { text: "Se entrega a almacén virtual de PT01", isCorrect: true },
+                { text: "Se prepara para fase acondicionado", isCorrect: false }
+            ]
+        },
+        {
+            type: "single",
+            question: "¿Qué clase de movimiento de material utiliza el sistema para notificar los materiales (medicamentos, diluente y/o contenedor) solicitados en la orden de un oncológico, antimicrobiano o NPT?",
+            options: [
+                { text: "311", isCorrect: false },
+                { text: "261", isCorrect: true },
+                { text: "101", isCorrect: false }
+            ]
+        },
+        {
+            type: "single",
+            question: "Se requiere crear una entrega para todos los pedidos de un servicio y existe entre ellos uno cuya notificación se grabó con errores. ¿Qué sucede, al presionar el botón 'fondo' en la transacción VL10A?",
+            options: [
+                { text: "El sistema crea la entrega para los pedidos del servicio, excepto para el que tiene error.", isCorrect: true },
+                { text: "El sistema no crea la entrega para ningún pedido del servicio.", isCorrect: false },
+                { text: "El sistema crea la entrega para los pedidos del servicio, pero no permite facturarlo.", isCorrect: false }
+            ]
+        },
+        {
+            type: "single",
+            question: "Los pasos por realizar en las notificaciones de las órdenes de SAFE, que requieren movimientos de mercancías son:",
+            options: [
+                { text: "Datos reales, determinar lotes, Movimientos de Mercancías, contabilizar.", isCorrect: false },
+                { text: "Movimientos de mercancías, Datos Reales, determinar lotes, contabilizar.", isCorrect: false },
+                { text: "Datos reales, Movimientos de mercancías, determinar lotes, contabilizar.", isCorrect: true }
+            ]
+        },
+        {
+            type: "single",
+            question: "¿Qué clase de movimiento de material utiliza el sistema al Grabar la notificación salida de mezcla?",
+            options: [
+                { text: "261", isCorrect: false },
+                { text: "311", isCorrect: false },
+                { text: "101", isCorrect: true }
+            ]
+        },
+        {
+            type: "single",
+            question: "¿En qué TXN se crea la Entrega de los pedidos?",
+            options: [
+                { text: "VA02", isCorrect: false },
+                { text: "VL02N", isCorrect: false },
+                { text: "VL10A", isCorrect: true }
+            ]
+        },
+        {
+            type: "single",
+            question: "La fase de los medicamentos solicitados frascos por separado para una mezcla de NPT ¿Quién y dónde debe notificarlos?",
+            options: [
+                { text: "El farmacéutico y/o Aux. farmacéutico que prepara la fase principal, dentro de áreas asépticas.", isCorrect: false },
+                { text: "El farmacéutico y/o Aux. farmacéutico que acondiciona, en el área de acondicionado.", isCorrect: true },
+                { text: "El supervisor, en el arqueo de inventario.", isCorrect: false }
+            ]
+        },
+        {
+            type: "single",
+            question: "Al guardar la notificación de la preparación de dosis estándar, ¿Qué sucede de acuerdo a la clase de movimiento?",
+            options: [
+                { text: "Se planea para su preparación", isCorrect: false },
+                { text: "Se entrega a almacén virtual de PT02", isCorrect: true },
+                { text: "Se entrega a almacén virtual de PT01.", isCorrect: false }
+            ]
+        },
+        {
+            type: "multi",
+            question: "En la transacción ZMM004 cuáles son los campos obligatorios:",
+            options: [
+                { text: "CENTRO", isCorrect: true },
+                { text: "PISO", isCorrect: false },
+                { text: "CAMA", isCorrect: false },
+                { text: "FECHA DE LIBERACIÓN", isCorrect: true },
+                { text: "TIPO DE PACIENTE", isCorrect: true }
+            ]
+        },
+        {
+            type: "single",
+            question: "¿Cuál es la TXN que se utiliza para la impresión de etiquetas de Oncológicos?",
+            options: [
+                { text: "ZCO60_ONCO", isCorrect: false },
+                { text: "ZM003_ONCO", isCorrect: false },
+                { text: "ZMM003_ONCO", isCorrect: true }
+            ]
+        },
+        {
+            type: "single",
+            question: "En transacción ZCO60, al notificar la salida, si edita el campo 'Cantidad buena' por un número menor al total de piezas a validar, el tipo de notificación será:",
+            options: [
+                { text: "Notificación final automática", isCorrect: false },
+                { text: "Notificación final", isCorrect: false },
+                { text: "Notificación parcial", isCorrect: true }
+            ]
+        },
+        {
+            type: "single",
+            question: "En la VL10A el Causante o Ped. Estándar SAFE se refiera a:",
+            options: [
+                { text: "Pedido SAP", isCorrect: true },
+                { text: "Orden de Proceso", isCorrect: false },
+                { text: "Puerto de expedición", isCorrect: false }
+            ]
+        },
+        {
+            type: "single",
+            question: "El Recurso Materiales por Separado son para notificar la presentación:",
+            options: [
+                { text: "NAFA", isCorrect: false },
+                { text: "NAFC", isCorrect: true },
+                { text: "NAFCO", isCorrect: false }
+            ]
+        },
+        {
+            type: "multi",
+            question: "Selecciona los estatus que pueden tener las instrucciones de producción en la CO60 (Subraya 3 de 7):",
+            options: [
+                { text: "CERRAR", isCorrect: true },
+                { text: "EN TRATAMIENTO", isCorrect: true },
+                { text: "LIBERADO", isCorrect: false },
+                { text: "PLANIFICADO", isCorrect: false },
+                { text: "NUEVO", isCorrect: true }
+            ]
+        },
+        {
+            type: "order",
+            question: "EJERCICIO PRÁCTICO 1: Ordenar cronológicamente los pasos a seguir para notificar Acondicionado y Salida - FASE LÍPIDOS.",
+            correctOrder: [
+                "Seleccionar la fase de 'Acondicionado de lípidos' y presionar el botón 'Instrucciones de producción'",
+                "Presionar el botón de 'Notificar Acondicionado'.",
+                "Presionar el botón 'Guardar' (Acond. Lípidos)",
+                "Escanear el ID de los Lípidos. (Acond. Lípidos)",
+                "Ingresar el nombre de la impresora para la impresión de etiquetas de los lípidos y 'Aceptar'.",
+                "Presionar el botón 'Cerrar'. (Acond Lípidos.)"
+            ]
+        },
+        {
+            type: "order",
+            question: "EJERCICIO PRÁCTICO 1: Ordenar cronológicamente los pasos - FASE MEZCLA.",
+            correctOrder: [
+                "Ingresar a la TXN ZCO60 y escanear el ID de la Mezcla.",
+                "Seleccionar la fase de 'acondicionado de Mezclas' y presionar el botón 'Instrucciones de producción'.",
+                "Presionar el botón de 'Notificar Acondicionado'.",
+                "Presionar el botón 'Guardar' (Acond. Mezcla).",
+                "Escanear ID de la Mezcla (Acond. Mezcla).",
+                "Ingresar el nombre de la impresora para la impresión de etiquetas de la Mezcla y 'Aceptar'.",
+                "Tomar las etiquetas de la impresora y pegar 1 en el contenedor primario y la otra en el contenedor secundario y presionar el botón 'cerrar' (Acond mezcla)."
+            ]
+        },
+        {
+            type: "order",
+            question: "EJERCICIO PRÁCTICO 1: Ordenar cronológicamente los pasos - FASE VALIDACIÓN.",
+            correctOrder: [
+                "Seleccionar la fase de Salida de la Mezcla y presionar el botón 'Instrucciones de producción'.",
+                "Presionar el botón 'Notificar Bolo'.",
+                "Presionar el botón 'Guardar' (Salida de la Mezcla)",
+                "Escanear ID de la Mezcla. (Salida de la Mezcla)",
+                "Escanear etiqueta 1 y 2 de la Mezcla y verificar que aparezca el mensaje de 'Acondicionado correcto'.",
+                "Escanear ID de los lípidos. (Salida de la Mezcla)",
+                "Escanear etiqueta 1 y 2 de las Lípidos y verificar que aparezca el mensaje de 'Acondicionado correcto'.",
+                "Presionar el botón 'Cerrar'. (Salida de la Mezcla)"
+            ]
+        },
+        {
+            type: "order",
+            question: "EJERCICIO PRÁCTICO 3: Ordenar los pasos para la generación de la entrega.",
+            correctOrder: [
+                "Ingresar en la TXN VL10.",
+                "Colocar el pto. de expedición (8403 - ONCO, 8404 - ANTI, 8402 - NPT) y la fecha de entrega.",
+                "Identificar nuestro causante (Pedido SAP) de interés.",
+                "Seleccionar y presionar 'Fondo'.",
+                "Se generará un número de entrega."
+            ]
+        }
+    ];
+
+    let isRandomMode = false;
+
+    function setMode(random) {
+        isRandomMode = random;
+        document.getElementById('btn-original').classList.toggle('active', !random);
+        document.getElementById('btn-random').classList.toggle('active', random);
+        renderQuiz();
+    }
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    function renderQuiz() {
+        const container = document.getElementById('quiz-container');
+        container.innerHTML = ''; 
+        
+        document.getElementById('score').style.display = 'none';
+        
+        let questions = [...examData];
+        if (isRandomMode) {
+            shuffleArray(questions);
+        }
+
+        questions.forEach((q, qIndex) => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            card.dataset.type = q.type;
+
+            let html = `<div class="question-title">${qIndex + 1}. ${q.question}</div>`;
+
+            if (q.type === 'single' || q.type === 'multi') {
+                if (q.type === 'multi') {
+                    html += `<span class="help-text">(Selecciona todas las que apliquen)</span>`;
+                }
+                html += `<ul class="options-list">`;
+                
+                let opts = [...q.options];
+                if (isRandomMode) {
+                    shuffleArray(opts);
+                }
+
+                opts.forEach((opt, optIndex) => {
+                    const inputType = q.type === 'single' ? 'radio' : 'checkbox';
+                    const inputName = `q_${qIndex}`;
+                    const inputId = `q_${qIndex}_opt_${optIndex}`;
+                    
+                    html += `
+                        <li class="option-item" data-correct="${opt.isCorrect}">
+                            <input type="${inputType}" name="${inputName}" id="${inputId}" value="${opt.isCorrect}">
+                            <label for="${inputId}">${opt.text}</label>
+                        </li>
+                    `;
+                });
+                html += `</ul>`;
+            } else if (q.type === 'order') {
+                html += `<span class="help-text">(Escribe el número del 1 al ${q.correctOrder.length} para ordenar los pasos)</span>`;
+                html += `<ul class="order-list" data-correct-order='${JSON.stringify(q.correctOrder).replace(/'/g, "&apos;")}'>`;
+                
+                let items = [...q.correctOrder];
+                shuffleArray(items);
+
+                items.forEach((item, itemIndex) => {
+                    html += `
+                        <li class="order-item">
+                            <input type="number" min="1" max="${items.length}" class="order-input" data-text="${item.replace(/"/g, '&quot;')}">
+                            <div class="order-text">${item}</div>
+                        </li>
+                    `;
+                });
+                html += `</ul>`;
+            }
+
+            html += `<button type="button" class="validate-btn" onclick="checkSingleAnswer(this)">Validar Respuesta</button>`;
+            
+            html += `<div class="explanation-box"></div>`;
+
+            card.innerHTML = html;
+            container.appendChild(card);
+        });
+    }
+
+    function checkSingleAnswer(btn) {
+        const card = btn.closest('.question-card');
+        const type = card.dataset.type;
+        const explBox = card.querySelector('.explanation-box');
+        
+        let explanationHtml = '';
+        
+        if (type === 'single' || type === 'multi') {
+            let correctTexts = [];
+            const options = card.querySelectorAll('.option-item');
+            
+            options.forEach(opt => {
+                const input = opt.querySelector('input');
+                const isCorrect = opt.dataset.correct === 'true';
+                const isChecked = input.checked;
+                const labelText = opt.querySelector('label').textContent;
+
+                opt.classList.remove('correct', 'incorrect');
+
+                if (isCorrect) {
+                    opt.classList.add('correct');
+                    correctTexts.push(labelText);
+                } else if (isChecked) {
+                    opt.classList.add('incorrect');
+                }
+            });
+            
+            explanationHtml = `<div class="explanation-title">Las respuestas correctas son:</div><ul>`;
+            correctTexts.forEach(text => {
+                explanationHtml += `<li>${text}</li>`;
+            });
+            explanationHtml += `</ul>`;
+            
+        } else if (type === 'order') {
+            const ul = card.querySelector('.order-list');
+            const correctOrder = JSON.parse(ul.dataset.correctOrder);
+            const items = ul.querySelectorAll('.order-item');
+            
+            items.forEach(li => {
+                const input = li.querySelector('.order-input');
+                const text = input.dataset.text;
+                const userVal = parseInt(input.value);
+                const correctIndex = correctOrder.indexOf(text) + 1;
+                
+                li.classList.remove('correct', 'incorrect');
+                
+                if (userVal === correctIndex) {
+                    li.classList.add('correct');
+                } else {
+                    li.classList.add('incorrect');
+                }
+            });
+            
+            explanationHtml = `<div class="explanation-title">El orden correcto es:</div><ol>`;
+            correctOrder.forEach(step => {
+                explanationHtml += `<li>${step}</li>`;
+            });
+            explanationHtml += `</ol>`;
+        }
+        
+        explBox.innerHTML = explanationHtml;
+        explBox.style.display = 'block';
+    }
+
+    function checkAllAnswers() {
+        const cards = document.querySelectorAll('.question-card');
+        let correctCount = 0;
+
+        cards.forEach(card => {
+            const btn = card.querySelector('.validate-btn');
+            checkSingleAnswer(btn); 
+
+            const type = card.dataset.type;
+            let isCardCorrect = true;
+
+            if (type === 'single' || type === 'multi') {
+                const options = card.querySelectorAll('.option-item');
+                options.forEach(opt => {
+                    const input = opt.querySelector('input');
+                    const isCorrect = opt.dataset.correct === 'true';
+                    const isChecked = input.checked;
+                    
+                    if (isCorrect && !isChecked) isCardCorrect = false;
+                    if (!isCorrect && isChecked) isCardCorrect = false;
+                });
+            } else if (type === 'order') {
+                const ul = card.querySelector('.order-list');
+                const correctOrder = JSON.parse(ul.dataset.correctOrder);
+                const items = ul.querySelectorAll('.order-item');
+                
+                items.forEach(li => {
+                    const input = li.querySelector('.order-input');
+                    const text = input.dataset.text;
+                    const userVal = parseInt(input.value);
+                    const correctIndex = correctOrder.indexOf(text) + 1;
+                    
+                    if (userVal !== correctIndex) {
+                        isCardCorrect = false;
+                    }
+                });
+            }
+
+            if (isCardCorrect) {
+                correctCount++;
+            }
+        });
+
+        const scoreDiv = document.getElementById('score');
+        scoreDiv.style.display = 'block';
+        scoreDiv.innerHTML = `Puntuación: ${correctCount} / ${cards.length}`;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        
+        // Notificación opcional de Telegram si se desea interactuar con el bot
+        if (tg) {
+            tg.HapticFeedback.notificationOccurred('success');
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        setMode(false); 
+    });
+</script>
+
+</body>
+</html>
