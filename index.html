@@ -2,295 +2,490 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <!-- Bloqueo de zoom para mejorar la experiencia en móviles -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Guía de Estudio - Auxiliar Farmacéutico (SAP)</title>
     
-    <!-- SDK de Telegram Web Apps -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
     <style>
+        /* Tipografía limpia del sistema para que parezca una app nativa */
         :root {
-            /* Variables vinculadas al tema dinámico de Telegram (modo oscuro/claro) con colores por defecto de respaldo */
-            --primary: var(--tg-theme-button-color, #0056b3);
-            --secondary: #17a2b8;
-            --background: var(--tg-theme-bg-color, #f4f7f6);
-            --card-bg: var(--tg-theme-secondary-bg-color, #ffffff);
-            --text: var(--tg-theme-text-color, #333333);
-            --success: #28a745;
-            --error: #dc3545;
-            --border: var(--tg-theme-hint-color, #e0e0e0);
-            --explanation-bg: rgba(23, 162, 184, 0.1); 
-            --btn-text: var(--tg-theme-button-text-color, #ffffff);
+            /* Variables de Telegram con Fallbacks para navegador (Tema Claro por defecto) */
+            --bg-color: var(--tg-theme-secondary-bg-color, #f0f2f5);
+            --card-bg: var(--tg-theme-bg-color, #ffffff);
+            --text-color: var(--tg-theme-text-color, #1c1e21);
+            --hint-color: var(--tg-theme-hint-color, #65676b);
+            --primary-color: var(--tg-theme-button-color, #007aff);
+            --primary-text: var(--tg-theme-button-text-color, #ffffff);
+            
+            --success-color: #34c759;
+            --success-bg: rgba(52, 199, 89, 0.1);
+            --error-color: #ff3b30;
+            --error-bg: rgba(255, 59, 48, 0.1);
+            --warning-color: #ffcc00;
+            
+            --border-radius: 16px;
+            --border-color: rgba(0, 0, 0, 0.08);
+            --option-bg: rgba(0, 0, 0, 0.03);
+            --option-hover: rgba(0, 0, 0, 0.06);
         }
-        
+
+        /* Fallback para Modo Oscuro en navegadores web (fuera de Telegram) */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-color: var(--tg-theme-secondary-bg-color, #000000);
+                --card-bg: var(--tg-theme-bg-color, #1c1c1e);
+                --text-color: var(--tg-theme-text-color, #f2f2f7);
+                --hint-color: var(--tg-theme-hint-color, #ebebf599);
+                --border-color: rgba(255, 255, 255, 0.1);
+                --option-bg: rgba(255, 255, 255, 0.05);
+                --option-hover: rgba(255, 255, 255, 0.1);
+            }
+        }
+
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--background);
-            color: var(--text);
-            line-height: 1.6;
-            margin: 0;
-            padding: 15px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.5;
+            padding: 16px;
             overscroll-behavior-y: none;
+            transition: background-color 0.3s, color 0.3s;
         }
 
         .container {
-            max-width: 800px;
+            max-width: 700px;
             margin: 0 auto;
-            padding-bottom: 20px;
+            padding-bottom: 40px;
         }
 
-        h1 {
+        /* ----- VISTAS (PANTALLAS) ----- */
+        .view {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+        .view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ----- PANTALLA DE INICIO (SETUP) ----- */
+        .setup-header {
             text-align: center;
-            color: var(--primary);
-            margin-bottom: 10px;
-            font-size: 1.5em;
+            margin-bottom: 40px;
+            margin-top: 20px;
+        }
+        .setup-header h1 {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 8px;
+        }
+        .setup-header p {
+            color: var(--hint-color);
+            font-size: 1em;
+        }
+
+        .setup-card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 24px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+            border: 1px solid var(--border-color);
+            margin-bottom: 24px;
+        }
+
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .setting-label {
+            font-weight: 600;
+            font-size: 1.05em;
+        }
+        .setting-desc {
+            font-size: 0.85em;
+            color: var(--hint-color);
+            margin-top: 4px;
+        }
+
+        /* Switch iOS style */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 30px;
+            flex-shrink: 0;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: var(--hint-color); transition: .3s; border-radius: 30px;
+            opacity: 0.5;
+        }
+        .slider:before {
+            position: absolute; content: ""; height: 26px; width: 26px;
+            left: 2px; bottom: 2px; background-color: white; transition: .3s; border-radius: 50%;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        input:checked + .slider { background-color: var(--primary-color); opacity: 1; }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        .btn-start {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 12px;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+        .btn-start:active { transform: scale(0.98); }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: var(--primary-text);
+        }
+        .btn-secondary {
+            background-color: var(--option-bg);
+            color: var(--primary-color);
+        }
+
+        /* ----- PANTALLA DE EXAMEN ----- */
+        .quiz-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .btn-back {
+            background: transparent;
+            border: none;
+            color: var(--primary-color);
+            font-size: 1em;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
         }
         
-        p.subtitle {
-            text-align: center;
-            color: var(--tg-theme-hint-color, #666);
-            margin-bottom: 20px;
-            font-size: 0.9em;
+        .status-badge {
+            background-color: var(--warning-color);
+            color: #000;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85em;
+            display: none;
         }
 
-        .mode-controls {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            margin-bottom: 25px;
-        }
-
-        .mode-btn {
-            flex: 1;
-            padding: 12px 10px;
-            font-size: 0.9em;
-            font-weight: bold;
-            border: 2px solid var(--primary);
-            background-color: var(--card-bg);
-            color: var(--primary);
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            text-align: center;
-        }
-
-        .mode-btn:hover {
-            opacity: 0.8;
-        }
-
-        .mode-btn.active {
-            background-color: var(--primary);
-            color: var(--btn-text);
-        }
-
+        /* Tarjetas de Preguntas */
         .question-card {
             background-color: var(--card-bg);
-            border-radius: 12px;
-            padding: 20px;
+            border-radius: var(--border-radius);
+            padding: 24px;
             margin-bottom: 20px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-            border: 1px solid var(--border);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            border: 1px solid var(--border-color);
         }
 
         .question-title {
             font-weight: 600;
-            font-size: 1.1em;
-            margin-bottom: 15px;
-        }
-
-        .options-list {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-        }
-
-        .option-item {
-            display: flex;
-            align-items: center;
+            font-size: 1.15em;
             margin-bottom: 8px;
-            padding: 12px;
-            border-radius: 8px;
-            background-color: rgba(128, 128, 128, 0.05);
-            border: 1px solid transparent;
-            transition: background-color 0.2s;
-        }
-
-        .option-item input {
-            margin-right: 12px;
-            cursor: pointer;
-            width: 22px;
-            height: 22px;
-            accent-color: var(--primary);
-        }
-
-        .option-item label {
-            cursor: pointer;
-            flex-grow: 1;
-            font-size: 0.95em;
-        }
-
-        .order-list {
-            list-style: none;
-            padding: 0;
-        }
-
-        .order-item {
-            display: flex;
-            align-items: center;
-            background: var(--card-bg);
-            border: 1px solid var(--border);
-            margin-bottom: 10px;
-            padding: 12px;
-            border-radius: 8px;
-        }
-
-        .order-input {
-            width: 50px;
-            height: 40px;
-            text-align: center;
-            font-size: 1.2em;
-            font-weight: bold;
-            margin-right: 15px;
-            border: 2px solid var(--border);
-            border-radius: 6px;
-            background-color: var(--background);
-            color: var(--text);
-            -webkit-appearance: none;
-        }
-        
-        .order-input:focus {
-            border-color: var(--primary);
-            outline: none;
-        }
-
-        .order-text {
-            flex-grow: 1;
-            font-size: 0.95em;
-        }
-
-        .correct {
-            background-color: rgba(40, 167, 69, 0.15) !important;
-            border-color: var(--success) !important;
-        }
-
-        .incorrect {
-            background-color: rgba(220, 53, 69, 0.15) !important;
-            border-color: var(--error) !important;
-        }
-
-        .validate-btn {
-            display: inline-block;
-            margin-top: 15px;
-            padding: 12px 20px;
-            background-color: var(--secondary);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 0.95em;
-            font-weight: bold;
-            width: 100%;
-            transition: opacity 0.3s;
-        }
-
-        .validate-btn:active {
-            opacity: 0.7;
-        }
-        
-        .explanation-box {
-            display: none;
-            margin-top: 15px;
-            padding: 15px;
-            background-color: var(--explanation-bg);
-            border-left: 4px solid var(--primary);
-            border-radius: 6px;
-            font-size: 0.9em;
-        }
-        
-        .explanation-title {
-            font-weight: bold;
-            color: var(--primary);
-            margin-bottom: 8px;
-        }
-
-        .submit-btn {
-            display: block;
-            width: 100%;
-            padding: 16px;
-            background-color: var(--primary);
-            color: var(--btn-text);
-            border: none;
-            border-radius: 10px;
-            font-size: 1.1em;
-            font-weight: bold;
-            cursor: pointer;
-            margin-top: 20px;
-            margin-bottom: 30px;
-        }
-
-        .score-display {
-            text-align: center;
-            font-size: 1.4em;
-            font-weight: bold;
-            margin-bottom: 20px;
-            color: var(--primary);
-            display: none;
-            padding: 15px;
-            background-color: var(--card-bg);
-            border-radius: 8px;
-            border: 1px solid var(--primary);
         }
         
         .help-text {
             font-size: 0.85em;
-            color: var(--tg-theme-hint-color, #888);
-            margin-top: -10px;
-            margin-bottom: 15px;
+            color: var(--hint-color);
+            margin-bottom: 16px;
             display: block;
+        }
+
+        /* Opciones modernas */
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 14px 16px;
+            background-color: var(--option-bg);
+            border-radius: 12px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+            font-size: 0.95em;
+            font-weight: 500;
+            position: relative;
+        }
+        
+        .option-label input {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+            height: 0;
+            width: 0;
+        }
+
+        .custom-indicator {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid var(--hint-color);
+            margin-right: 12px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .option-label input[type="checkbox"] + .custom-indicator {
+            border-radius: 6px; 
+        }
+
+        .option-label input:checked + .custom-indicator {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        .option-label input:checked + .custom-indicator::after {
+            content: '';
+            width: 5px;
+            height: 10px;
+            border: solid white;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+            margin-bottom: 2px;
+        }
+        
+        .option-label:has(input:checked) {
+            background-color: rgba(0, 122, 255, 0.05);
+            border-color: rgba(0, 122, 255, 0.3);
+        }
+
+        /* Inputs de Ordenamiento */
+        .order-item {
+            display: flex;
+            align-items: center;
+            background: var(--option-bg);
+            margin-bottom: 10px;
+            padding: 10px 14px;
+            border-radius: 12px;
+        }
+        .order-input {
+            width: 45px; height: 45px;
+            text-align: center; font-size: 1.2em; font-weight: 600;
+            margin-right: 14px; border: 2px solid var(--border-color);
+            border-radius: 8px; background-color: var(--card-bg); color: var(--text-color);
+            transition: border-color 0.2s;
+        }
+        .order-input:focus { border-color: var(--primary-color); outline: none; }
+        .order-text { font-size: 0.95em; font-weight: 500; }
+
+        .option-label.correct, .order-item.correct {
+            background-color: var(--success-bg) !important;
+            border-color: var(--success-color) !important;
+        }
+        .option-label.incorrect, .order-item.incorrect {
+            background-color: var(--error-bg) !important;
+            border-color: var(--error-color) !important;
+        }
+
+        .validate-btn {
+            display: block;
+            margin-top: 16px; padding: 12px;
+            background-color: var(--option-bg); color: var(--primary-color);
+            border: none; border-radius: 10px; cursor: pointer;
+            font-size: 0.9em; font-weight: 600; width: 100%;
+            transition: opacity 0.2s;
+        }
+        .validate-btn:active { opacity: 0.7; }
+        
+        .explanation-box {
+            display: none; margin-top: 16px; padding: 16px;
+            background-color: rgba(0, 122, 255, 0.05);
+            border-left: 3px solid var(--primary-color);
+            border-radius: 8px; font-size: 0.9em;
+        }
+        .explanation-title { font-weight: 600; color: var(--primary-color); margin-bottom: 8px; }
+
+        .submit-html-btn {
+            display: none; width: 100%; padding: 16px;
+            background-color: var(--primary-color); color: var(--primary-text);
+            border: none; border-radius: 12px; font-size: 1.1em; font-weight: 600;
+            cursor: pointer; margin-top: 20px;
+        }
+
+        /* ----- OVERLAY DE CALIFICACIÓN ----- */
+        .overlay {
+            position: fixed; inset: 0; z-index: 1000;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+            padding: 20px;
+        }
+        .overlay.active { opacity: 1; pointer-events: all; }
+        
+        .overlay-content {
+            background: var(--card-bg); width: 100%; max-width: 400px;
+            padding: 32px 24px; border-radius: 24px; text-align: center;
+            transform: scale(0.95); opacity: 0; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .overlay.active .overlay-content { transform: scale(1); opacity: 1; }
+
+        .overlay-icon { font-size: 4em; margin-bottom: 8px; }
+        .overlay-title { font-size: 1.5em; font-weight: 700; margin-bottom: 8px; }
+        .overlay-score { font-size: 2.5em; font-weight: 800; color: var(--primary-color); margin-bottom: 4px; line-height: 1; }
+        .overlay-text { font-size: 1em; color: var(--hint-color); margin-bottom: 24px; }
+
+        .overlay-buttons { display: flex; flex-direction: column; gap: 10px; }
+        
+        .anim-perfect { animation: pulseIcon 2s ease-in-out infinite; }
+        .anim-bad { animation: shakeIcon 0.5s cubic-bezier(.36,.07,.19,.97) both; }
+
+        @keyframes pulseIcon {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        @keyframes shakeIcon {
+            10%, 90% { transform: translate3d(-2px, 0, 0); }
+            20%, 80% { transform: translate3d(4px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+            40%, 60% { transform: translate3d(6px, 0, 0); }
         }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h1>EVALUACIÓN SAP - SAFE</h1>
-    <p class="subtitle">Guía de Estudio de Operaciones</p>
+    
+    <!-- PANTALLA 1: CONFIGURACIÓN INICIAL -->
+    <div id="setup-view" class="view active">
+        <div class="setup-header">
+            <h1>EVALUACIÓN SAP - SAFE</h1>
+            <p>Guía de Estudio de Operaciones</p>
+        </div>
 
-    <div class="mode-controls">
-        <button id="btn-original" class="mode-btn active" onclick="setMode(false)">Orden Original</button>
-        <button id="btn-random" class="mode-btn" onclick="setMode(true)">Modo Aleatorio</button>
+        <div class="setup-card">
+            <div class="setting-row">
+                <div>
+                    <div class="setting-label">Validación Individual</div>
+                    <div class="setting-desc">Revisar respuestas por pregunta</div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="toggleValidationCheck" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <button class="btn-start btn-primary" onclick="startQuiz(false)">Comenzar en Orden Original</button>
+        <button class="btn-start btn-secondary" onclick="startQuiz(true)">Comenzar en Modo Aleatorio</button>
     </div>
 
-    <div id="score" class="score-display"></div>
-    <div id="quiz-container"></div>
 
-    <button id="submitBtn" class="submit-btn" onclick="checkAllAnswers()">Verificar Calificación Final</button>
+    <!-- PANTALLA 2: EXAMEN -->
+    <div id="quiz-view" class="view">
+        <div class="quiz-top-bar">
+            <button class="btn-back" onclick="goBackToSetup()">
+                <span>←</span> Configuración
+            </button>
+            <div id="status-badge" class="status-badge">Modo Repaso</div>
+        </div>
+        
+        <div id="quiz-container"></div>
+        
+        <button id="submitBtnHtml" class="submit-html-btn" onclick="checkAllAnswers()">Verificar Calificación Final</button>
+    </div>
+
+</div>
+
+<!-- OVERLAY DE CALIFICACIÓN -->
+<div id="result-overlay" class="overlay">
+    <div class="overlay-content">
+        <div id="overlay-icon" class="overlay-icon"></div>
+        <div id="overlay-title" class="overlay-title"></div>
+        <div id="overlay-score" class="overlay-score"></div>
+        <div class="overlay-text">Puntuación Final</div>
+        <div class="overlay-buttons">
+            <button class="btn-start btn-secondary" style="margin:0;" onclick="closeOverlay()">Ver mis respuestas</button>
+            <button id="overlay-review-wrong" class="btn-start btn-primary" style="display: none; margin:0;" onclick="startReviewFromOverlay()">Repasar respuestas incorrectas</button>
+        </div>
+    </div>
 </div>
 
 <script>
-    // Inicialización y validación estricta para Telegram
     const tg = window.Telegram ? window.Telegram.WebApp : null;
-    
-    // Validamos que la plataforma no sea 'unknown' (que es lo que devuelve en un navegador de PC normal)
     const isTelegramApp = tg && tg.platform && tg.platform !== "unknown";
 
     if (isTelegramApp) {
         tg.expand(); 
-        
         tg.MainButton.text = "VERIFICAR CALIFICACIÓN";
-        tg.MainButton.color = tg.themeParams.button_color || "#0056b3";
+        tg.MainButton.color = tg.themeParams.button_color || "#007aff";
         tg.MainButton.textColor = tg.themeParams.button_text_color || "#ffffff";
-        tg.MainButton.show();
-        
-        tg.MainButton.onClick(() => {
-            checkAllAnswers();
-        });
-
-        // Ocultar el botón HTML solo si estamos 100% seguros de que estamos dentro de Telegram
-        document.getElementById('submitBtn').style.display = 'none';
+        tg.MainButton.onClick(() => { checkAllAnswers(); });
     }
 
+    // WEB AUDIO API PARA SONIDOS
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    let audioCtx;
+
+    function initAudio() {
+        if (!audioCtx) audioCtx = new AudioContext();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playTone(freq, type, duration, startTime) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, startTime);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(startTime);
+        gain.gain.exponentialRampToValueAtTime(0.00001, startTime + duration);
+        osc.stop(startTime + duration);
+    }
+
+    function playSound(type) {
+        initAudio();
+        const now = audioCtx.currentTime;
+        if (type === 'perfect') {
+            playTone(523.25, 'sine', 0.4, now);       
+            playTone(659.25, 'sine', 0.4, now + 0.1); 
+            playTone(783.99, 'sine', 0.4, now + 0.2); 
+            playTone(1046.50, 'sine', 0.8, now + 0.3); 
+        } else if (type === 'good') {
+            playTone(440, 'sine', 0.3, now);
+            playTone(659, 'sine', 0.6, now + 0.15);
+        } else if (type === 'bad') {
+            playTone(300, 'sawtooth', 0.3, now);
+            playTone(250, 'sawtooth', 0.6, now + 0.25);
+        }
+    }
+
+    // AQUI ESTÁN TUS PREGUNTAS Y RESPUESTAS EXACTAMENTE IGUAL AL PRIMER CÓDIGO
     const examData = [
         {
             type: "multi",
@@ -516,13 +711,39 @@
         }
     ];
 
-    let isRandomMode = false;
+    let currentQuestions = [];
+    let questionsToReview = [];
+    let isReviewMode = false;
 
-    function setMode(random) {
-        isRandomMode = random;
-        document.getElementById('btn-original').classList.toggle('active', !random);
-        document.getElementById('btn-random').classList.toggle('active', random);
+    // Manejo de Vistas (Pantallas)
+    function showView(viewId) {
+        document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+        document.getElementById(viewId).classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startQuiz(isRandom) {
+        currentQuestions = [...examData];
+        isReviewMode = false;
+        document.getElementById('status-badge').style.display = 'none';
+        
+        if (isRandom) shuffleArray(currentQuestions);
+        
         renderQuiz();
+        showView('quiz-view');
+        
+        if (isTelegramApp) {
+            tg.MainButton.show();
+        } else {
+            document.getElementById('submitBtnHtml').style.display = 'block';
+        }
+    }
+
+    function goBackToSetup() {
+        showView('setup-view');
+        if (isTelegramApp) {
+            tg.MainButton.hide();
+        }
     }
 
     function shuffleArray(array) {
@@ -535,65 +756,58 @@
     function renderQuiz() {
         const container = document.getElementById('quiz-container');
         container.innerHTML = ''; 
-        
-        document.getElementById('score').style.display = 'none';
-        
-        let questions = [...examData];
-        if (isRandomMode) {
-            shuffleArray(questions);
-        }
+        const showValidation = document.getElementById('toggleValidationCheck').checked;
 
-        questions.forEach((q, qIndex) => {
+        currentQuestions.forEach((q, qIndex) => {
             const card = document.createElement('div');
             card.className = 'question-card';
             card.dataset.type = q.type;
+            card.dataset.index = qIndex;
 
             let html = `<div class="question-title">${qIndex + 1}. ${q.question}</div>`;
 
             if (q.type === 'single' || q.type === 'multi') {
-                if (q.type === 'multi') {
-                    html += `<span class="help-text">(Selecciona todas las que apliquen)</span>`;
-                }
-                html += `<ul class="options-list">`;
+                if (q.type === 'multi') html += `<span class="help-text">(Selecciona todas las que apliquen)</span>`;
+                html += `<div class="options-list">`;
                 
                 let opts = [...q.options];
-                if (isRandomMode) {
-                    shuffleArray(opts);
-                }
+                // Siempre mezclamos las opciones internamente para mayor dinamismo
+                shuffleArray(opts);
 
                 opts.forEach((opt, optIndex) => {
                     const inputType = q.type === 'single' ? 'radio' : 'checkbox';
                     const inputName = `q_${qIndex}`;
                     const inputId = `q_${qIndex}_opt_${optIndex}`;
-                    
                     html += `
-                        <li class="option-item" data-correct="${opt.isCorrect}">
+                        <label class="option-label" for="${inputId}" data-correct="${opt.isCorrect}">
                             <input type="${inputType}" name="${inputName}" id="${inputId}" value="${opt.isCorrect}">
-                            <label for="${inputId}">${opt.text}</label>
-                        </li>
+                            <div class="custom-indicator"></div>
+                            <span class="option-text">${opt.text}</span>
+                        </label>
                     `;
                 });
-                html += `</ul>`;
+                html += `</div>`;
             } else if (q.type === 'order') {
                 html += `<span class="help-text">(Escribe el número del 1 al ${q.correctOrder.length} para ordenar los pasos)</span>`;
-                html += `<ul class="order-list" data-correct-order='${JSON.stringify(q.correctOrder).replace(/'/g, "&apos;")}'>`;
+                html += `<div class="order-list" data-correct-order='${JSON.stringify(q.correctOrder).replace(/'/g, "&apos;")}'>`;
                 
                 let items = [...q.correctOrder];
                 shuffleArray(items);
 
-                items.forEach((item, itemIndex) => {
+                items.forEach(item => {
                     html += `
-                        <li class="order-item">
+                        <div class="order-item">
                             <input type="number" min="1" max="${items.length}" class="order-input" data-text="${item.replace(/"/g, '&quot;')}">
                             <div class="order-text">${item}</div>
-                        </li>
+                        </div>
                     `;
                 });
-                html += `</ul>`;
+                html += `</div>`;
             }
 
-            html += `<button type="button" class="validate-btn" onclick="checkSingleAnswer(this)">Validar Respuesta</button>`;
-            
+            if (showValidation) {
+                html += `<button type="button" class="validate-btn" onclick="checkSingleAnswer(this)">Validar Respuesta</button>`;
+            }
             html += `<div class="explanation-box"></div>`;
 
             card.innerHTML = html;
@@ -605,21 +819,18 @@
         const card = btn.closest('.question-card');
         const type = card.dataset.type;
         const explBox = card.querySelector('.explanation-box');
-        
         let explanationHtml = '';
         
         if (type === 'single' || type === 'multi') {
             let correctTexts = [];
-            const options = card.querySelectorAll('.option-item');
-            
+            const options = card.querySelectorAll('.option-label');
             options.forEach(opt => {
                 const input = opt.querySelector('input');
                 const isCorrect = opt.dataset.correct === 'true';
                 const isChecked = input.checked;
-                const labelText = opt.querySelector('label').textContent;
+                const labelText = opt.querySelector('.option-text').textContent;
 
                 opt.classList.remove('correct', 'incorrect');
-
                 if (isCorrect) {
                     opt.classList.add('correct');
                     correctTexts.push(labelText);
@@ -627,12 +838,7 @@
                     opt.classList.add('incorrect');
                 }
             });
-            
-            explanationHtml = `<div class="explanation-title">Las respuestas correctas son:</div><ul>`;
-            correctTexts.forEach(text => {
-                explanationHtml += `<li>${text}</li>`;
-            });
-            explanationHtml += `</ul>`;
+            explanationHtml = `<div class="explanation-title">Las respuestas correctas son:</div><ul>` + correctTexts.map(t => `<li>${t}</li>`).join('') + `</ul>`;
             
         } else if (type === 'order') {
             const ul = card.querySelector('.order-list');
@@ -641,24 +847,15 @@
             
             items.forEach(li => {
                 const input = li.querySelector('.order-input');
-                const text = input.dataset.text;
                 const userVal = parseInt(input.value);
-                const correctIndex = correctOrder.indexOf(text) + 1;
+                const correctIndex = correctOrder.indexOf(input.dataset.text) + 1;
                 
                 li.classList.remove('correct', 'incorrect');
-                
-                if (userVal === correctIndex) {
-                    li.classList.add('correct');
-                } else {
-                    li.classList.add('incorrect');
-                }
+                if (userVal === correctIndex) li.classList.add('correct');
+                else li.classList.add('incorrect');
             });
             
-            explanationHtml = `<div class="explanation-title">El orden correcto es:</div><ol>`;
-            correctOrder.forEach(step => {
-                explanationHtml += `<li>${step}</li>`;
-            });
-            explanationHtml += `</ol>`;
+            explanationHtml = `<div class="explanation-title">El orden correcto es:</div><ol style="margin-left:20px;">` + correctOrder.map(s => `<li>${s}</li>`).join('') + `</ol>`;
         }
         
         explBox.innerHTML = explanationHtml;
@@ -666,62 +863,105 @@
     }
 
     function checkAllAnswers() {
+        initAudio(); 
+        
         const cards = document.querySelectorAll('.question-card');
         let correctCount = 0;
+        questionsToReview = [];
 
         cards.forEach(card => {
-            const btn = card.querySelector('.validate-btn');
-            checkSingleAnswer(btn); 
+            // Validar visualmente si la opción está activada
+            if(document.getElementById('toggleValidationCheck').checked){
+                const btn = card.querySelector('.validate-btn');
+                if(btn) checkSingleAnswer(btn); 
+            }
 
             const type = card.dataset.type;
+            const qIndex = parseInt(card.dataset.index);
             let isCardCorrect = true;
 
             if (type === 'single' || type === 'multi') {
-                const options = card.querySelectorAll('.option-item');
-                options.forEach(opt => {
-                    const input = opt.querySelector('input');
+                card.querySelectorAll('.option-label').forEach(opt => {
                     const isCorrect = opt.dataset.correct === 'true';
-                    const isChecked = input.checked;
-                    
-                    if (isCorrect && !isChecked) isCardCorrect = false;
-                    if (!isCorrect && isChecked) isCardCorrect = false;
+                    const isChecked = opt.querySelector('input').checked;
+                    if ((isCorrect && !isChecked) || (!isCorrect && isChecked)) isCardCorrect = false;
                 });
             } else if (type === 'order') {
-                const ul = card.querySelector('.order-list');
-                const correctOrder = JSON.parse(ul.dataset.correctOrder);
-                const items = ul.querySelectorAll('.order-item');
-                
-                items.forEach(li => {
+                const correctOrder = JSON.parse(card.querySelector('.order-list').dataset.correctOrder);
+                card.querySelectorAll('.order-item').forEach(li => {
                     const input = li.querySelector('.order-input');
-                    const text = input.dataset.text;
-                    const userVal = parseInt(input.value);
-                    const correctIndex = correctOrder.indexOf(text) + 1;
-                    
-                    if (userVal !== correctIndex) {
-                        isCardCorrect = false;
-                    }
+                    if (parseInt(input.value) !== (correctOrder.indexOf(input.dataset.text) + 1)) isCardCorrect = false;
                 });
             }
 
-            if (isCardCorrect) {
-                correctCount++;
-            }
+            if (isCardCorrect) correctCount++;
+            else questionsToReview.push(currentQuestions[qIndex]);
         });
 
-        const scoreDiv = document.getElementById('score');
-        scoreDiv.style.display = 'block';
-        scoreDiv.innerHTML = `Puntuación: ${correctCount} / ${cards.length}`;
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showOverlay(correctCount, cards.length);
+        if (isTelegramApp) tg.HapticFeedback.notificationOccurred('success');
+    }
+
+    function showOverlay(correct, total) {
+        const overlay = document.getElementById('result-overlay');
+        const icon = document.getElementById('overlay-icon');
+        const title = document.getElementById('overlay-title');
+        const score = document.getElementById('overlay-score');
+        const reviewBtn = document.getElementById('overlay-review-wrong');
         
-        // Notificación opcional de Telegram si se desea interactuar con el bot
-        if (isTelegramApp) {
-            tg.HapticFeedback.notificationOccurred('success');
+        const percentage = correct / total;
+        icon.className = 'overlay-icon'; 
+        score.innerHTML = `${correct} / ${total}`;
+
+        if (percentage === 1) {
+            icon.innerHTML = '✨';
+            title.innerHTML = '¡Perfecto!';
+            title.style.color = 'var(--success-color)';
+            icon.classList.add('anim-perfect');
+            reviewBtn.style.display = 'none';
+            playSound('perfect');
+        } else if (percentage >= 0.6) {
+            icon.innerHTML = '👍';
+            title.innerHTML = '¡Muy bien!';
+            title.style.color = 'var(--primary-color)';
+            icon.classList.add('anim-perfect'); // Reuse soft animation
+            reviewBtn.style.display = 'block';
+            playSound('good');
+        } else {
+            icon.innerHTML = '📖';
+            title.innerHTML = 'Sigue practicando';
+            title.style.color = 'var(--error-color)';
+            icon.classList.add('anim-bad');
+            reviewBtn.style.display = 'block';
+            playSound('bad');
+        }
+
+        overlay.classList.add('active');
+    }
+
+    function closeOverlay() {
+        document.getElementById('result-overlay').classList.remove('active');
+        // Desplazar a la primera tarjeta que estuvo mal para que la vea
+        const firstIncorrect = document.querySelector('.incorrect');
+        if(firstIncorrect) {
+            firstIncorrect.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
-        setMode(false); 
-    });
+    function startReviewFromOverlay() {
+        document.getElementById('result-overlay').classList.remove('active');
+        if (questionsToReview.length === 0) return;
+        
+        currentQuestions = [...questionsToReview];
+        isReviewMode = true;
+        document.getElementById('status-badge').style.display = 'block';
+        
+        renderQuiz();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
 </script>
 
 </body>
