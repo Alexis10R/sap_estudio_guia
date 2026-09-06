@@ -356,8 +356,8 @@
             type: "single",
             question: "Se requiere crear una entrega para todos los pedidos de un servicio y existe entre ellos uno cuya notificación se grabó con errores. ¿Qué sucede, al presionar el botón 'fondo' en la transacción VL10A?",
             options: [
-                { text: "El sistema crea la entrega para los pedidos del servicio, excepto para el que tiene error.", isCorrect: true },
-                { text: "El sistema no crea la entrega para ningún pedido del servicio.", isCorrect: false },
+                { text: "El sistema crea la entrega para los pedidos del servicio, excepto para el que tiene error.", isCorrect: false },
+                { text: "El sistema no crea la entrega para ningún pedido del servicio.", isCorrect: true },
                 { text: "El sistema crea la entrega para los pedidos del servicio, pero no permite facturarlo.", isCorrect: false }
             ]
         },
@@ -457,7 +457,7 @@
             type: "multi",
             question: "Selecciona los estatus que pueden tener las instrucciones de producción en la CO60 (Subraya 3 de 7):",
             options: [
-                { text: "CERRAR", isCorrect: true },
+                { text: "A CERRAR", isCorrect: true },
                 { text: "EN TRATAMIENTO", isCorrect: true },
                 { text: "LIBERADO", isCorrect: false },
                 { text: "PLANIFICADO", isCorrect: false },
