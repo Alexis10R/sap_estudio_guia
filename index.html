@@ -5,12 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Guía de Estudio - Auxiliar Farmacéutico (SAP)</title>
     
+    <!-- SDK Telegram -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <!-- Librería ultraligera para el Confeti profesional -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
     <style>
         /* Tipografía limpia del sistema para que parezca una app nativa */
         :root {
-            /* Variables de Telegram con Fallbacks para navegador (Tema Claro por defecto) */
+            /* Variables de Telegram con Fallbacks para navegador */
             --bg-color: var(--tg-theme-secondary-bg-color, #f0f2f5);
             --card-bg: var(--tg-theme-bg-color, #ffffff);
             --text-color: var(--tg-theme-text-color, #1c1e21);
@@ -30,7 +33,6 @@
             --option-hover: rgba(0, 0, 0, 0.06);
         }
 
-        /* Fallback para Modo Oscuro en navegadores web (fuera de Telegram) */
         @media (prefers-color-scheme: dark) {
             :root {
                 --bg-color: var(--tg-theme-secondary-bg-color, #000000);
@@ -39,7 +41,6 @@
                 --hint-color: var(--tg-theme-hint-color, #ebebf599);
                 --border-color: rgba(255, 255, 255, 0.1);
                 --option-bg: rgba(255, 255, 255, 0.05);
-                --option-hover: rgba(255, 255, 255, 0.1);
             }
         }
 
@@ -66,7 +67,6 @@
             padding-bottom: 40px;
         }
 
-        /* ----- VISTAS (PANTALLAS) ----- */
         .view {
             display: none;
             animation: fadeIn 0.4s ease;
@@ -80,7 +80,7 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* ----- PANTALLA DE INICIO (SETUP) ----- */
+        /* ----- SETUP ----- */
         .setup-header {
             text-align: center;
             margin-bottom: 40px;
@@ -92,10 +92,7 @@
             color: var(--primary-color);
             margin-bottom: 8px;
         }
-        .setup-header p {
-            color: var(--hint-color);
-            font-size: 1em;
-        }
+        .setup-header p { color: var(--hint-color); font-size: 1em; }
 
         .setup-card {
             background-color: var(--card-bg);
@@ -106,269 +103,155 @@
             margin-bottom: 24px;
         }
 
-        .setting-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-        }
-        .setting-label {
-            font-weight: 600;
-            font-size: 1.05em;
-        }
-        .setting-desc {
-            font-size: 0.85em;
-            color: var(--hint-color);
-            margin-top: 4px;
-        }
+        .setting-row { display: flex; justify-content: space-between; align-items: center; }
+        .setting-label { font-weight: 600; font-size: 1.05em; }
+        .setting-desc { font-size: 0.85em; color: var(--hint-color); margin-top: 4px; }
 
-        /* Switch iOS style */
-        .switch {
-            position: relative;
-            display: inline-block;
-            width: 50px;
-            height: 30px;
-            flex-shrink: 0;
-        }
+        .switch { position: relative; display: inline-block; width: 50px; height: 30px; flex-shrink: 0; }
         .switch input { opacity: 0; width: 0; height: 0; }
-        .slider {
-            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
-            background-color: var(--hint-color); transition: .3s; border-radius: 30px;
-            opacity: 0.5;
-        }
-        .slider:before {
-            position: absolute; content: ""; height: 26px; width: 26px;
-            left: 2px; bottom: 2px; background-color: white; transition: .3s; border-radius: 50%;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-        }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--hint-color); transition: .3s; border-radius: 30px; opacity: 0.5; }
+        .slider:before { position: absolute; content: ""; height: 26px; width: 26px; left: 2px; bottom: 2px; background-color: white; transition: .3s; border-radius: 50%; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
         input:checked + .slider { background-color: var(--primary-color); opacity: 1; }
         input:checked + .slider:before { transform: translateX(20px); }
 
         .btn-start {
-            width: 100%;
-            padding: 16px;
-            border: none;
-            border-radius: 12px;
-            font-size: 1.1em;
-            font-weight: 600;
-            cursor: pointer;
-            margin-bottom: 12px;
+            width: 100%; padding: 16px; border: none; border-radius: 12px;
+            font-size: 1.1em; font-weight: 600; cursor: pointer; margin-bottom: 12px;
             transition: transform 0.1s, opacity 0.2s;
         }
         .btn-start:active { transform: scale(0.98); }
-        
-        .btn-primary {
-            background-color: var(--primary-color);
-            color: var(--primary-text);
-        }
-        .btn-secondary {
-            background-color: var(--option-bg);
-            color: var(--primary-color);
-        }
+        .btn-primary { background-color: var(--primary-color); color: var(--primary-text); }
+        .btn-secondary { background-color: var(--option-bg); color: var(--primary-color); }
 
-        /* ----- PANTALLA DE EXAMEN ----- */
+        /* ----- TOP BAR & TIMER ----- */
         .quiz-top-bar {
             display: flex;
             justify-content: space-between;
             align-items: center;
             margin-bottom: 20px;
+            position: sticky;
+            top: 0;
+            background: var(--bg-color);
+            padding: 10px 0;
+            z-index: 100;
         }
         .btn-back {
-            background: transparent;
-            border: none;
-            color: var(--primary-color);
-            font-size: 1em;
-            font-weight: 500;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 5px;
+            background: transparent; border: none; color: var(--primary-color);
+            font-size: 1em; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 5px;
         }
         
+        .timer-badge {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.9em;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            font-variant-numeric: tabular-nums;
+        }
+
         .status-badge {
             background-color: var(--warning-color);
-            color: #000;
-            padding: 8px 16px;
-            border-radius: 20px;
-            font-weight: 600;
-            font-size: 0.85em;
-            display: none;
+            color: #000; padding: 6px 14px; border-radius: 20px; font-weight: 600; font-size: 0.85em;
+            display: none; box-shadow: 0 2px 8px rgba(255, 204, 0, 0.4);
         }
 
-        /* Tarjetas de Preguntas */
+        /* ----- PREGUNTAS ----- */
         .question-card {
-            background-color: var(--card-bg);
-            border-radius: var(--border-radius);
-            padding: 24px;
-            margin-bottom: 20px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-            border: 1px solid var(--border-color);
+            background-color: var(--card-bg); border-radius: var(--border-radius);
+            padding: 24px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border: 1px solid var(--border-color);
         }
+        .question-title { font-weight: 600; font-size: 1.15em; margin-bottom: 8px; }
+        .help-text { font-size: 0.85em; color: var(--hint-color); margin-bottom: 16px; display: block; }
 
-        .question-title {
-            font-weight: 600;
-            font-size: 1.15em;
-            margin-bottom: 8px;
-        }
-        
-        .help-text {
-            font-size: 0.85em;
-            color: var(--hint-color);
-            margin-bottom: 16px;
-            display: block;
-        }
-
-        /* Opciones modernas */
-        .options-list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
+        .options-list { display: flex; flex-direction: column; gap: 10px; }
         .option-label {
-            display: flex;
-            align-items: center;
-            padding: 14px 16px;
-            background-color: var(--option-bg);
-            border-radius: 12px;
-            cursor: pointer;
-            border: 2px solid transparent;
-            transition: all 0.2s;
-            font-size: 0.95em;
-            font-weight: 500;
-            position: relative;
+            display: flex; align-items: center; padding: 14px 16px; background-color: var(--option-bg);
+            border-radius: 12px; cursor: pointer; border: 2px solid transparent; transition: all 0.2s;
+            font-size: 0.95em; font-weight: 500; position: relative;
         }
-        
-        .option-label input {
-            position: absolute;
-            opacity: 0;
-            cursor: pointer;
-            height: 0;
-            width: 0;
-        }
+        .option-label input { position: absolute; opacity: 0; cursor: pointer; height: 0; width: 0; }
 
         .custom-indicator {
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            border: 2px solid var(--hint-color);
-            margin-right: 12px;
-            flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.2s;
+            width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--hint-color);
+            margin-right: 12px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.2s;
         }
-        .option-label input[type="checkbox"] + .custom-indicator {
-            border-radius: 6px; 
-        }
-
-        .option-label input:checked + .custom-indicator {
-            background-color: var(--primary-color);
-            border-color: var(--primary-color);
-        }
+        .option-label input[type="checkbox"] + .custom-indicator { border-radius: 6px; }
+        .option-label input:checked + .custom-indicator { background-color: var(--primary-color); border-color: var(--primary-color); }
         .option-label input:checked + .custom-indicator::after {
-            content: '';
-            width: 5px;
-            height: 10px;
-            border: solid white;
-            border-width: 0 2px 2px 0;
-            transform: rotate(45deg);
-            margin-bottom: 2px;
+            content: ''; width: 5px; height: 10px; border: solid white; border-width: 0 2px 2px 0;
+            transform: rotate(45deg); margin-bottom: 2px;
         }
-        
-        .option-label:has(input:checked) {
-            background-color: rgba(0, 122, 255, 0.05);
-            border-color: rgba(0, 122, 255, 0.3);
-        }
+        .option-label:has(input:checked) { background-color: rgba(0, 122, 255, 0.05); border-color: rgba(0, 122, 255, 0.3); }
 
-        /* Inputs de Ordenamiento */
-        .order-item {
-            display: flex;
-            align-items: center;
-            background: var(--option-bg);
-            margin-bottom: 10px;
-            padding: 10px 14px;
-            border-radius: 12px;
-        }
+        .order-item { display: flex; align-items: center; background: var(--option-bg); margin-bottom: 10px; padding: 10px 14px; border-radius: 12px; }
         .order-input {
-            width: 45px; height: 45px;
-            text-align: center; font-size: 1.2em; font-weight: 600;
-            margin-right: 14px; border: 2px solid var(--border-color);
-            border-radius: 8px; background-color: var(--card-bg); color: var(--text-color);
+            width: 45px; height: 45px; text-align: center; font-size: 1.2em; font-weight: 600;
+            margin-right: 14px; border: 2px solid var(--border-color); border-radius: 8px; background-color: var(--card-bg); color: var(--text-color);
             transition: border-color 0.2s;
         }
         .order-input:focus { border-color: var(--primary-color); outline: none; }
         .order-text { font-size: 0.95em; font-weight: 500; }
 
-        .option-label.correct, .order-item.correct {
-            background-color: var(--success-bg) !important;
-            border-color: var(--success-color) !important;
-        }
-        .option-label.incorrect, .order-item.incorrect {
-            background-color: var(--error-bg) !important;
-            border-color: var(--error-color) !important;
-        }
+        .option-label.correct, .order-item.correct { background-color: var(--success-bg) !important; border-color: var(--success-color) !important; }
+        .option-label.incorrect, .order-item.incorrect { background-color: var(--error-bg) !important; border-color: var(--error-color) !important; }
 
         .validate-btn {
-            display: block;
-            margin-top: 16px; padding: 12px;
-            background-color: var(--option-bg); color: var(--primary-color);
-            border: none; border-radius: 10px; cursor: pointer;
-            font-size: 0.9em; font-weight: 600; width: 100%;
-            transition: opacity 0.2s;
+            display: block; margin-top: 16px; padding: 12px; background-color: var(--option-bg); color: var(--primary-color);
+            border: none; border-radius: 10px; cursor: pointer; font-size: 0.9em; font-weight: 600; width: 100%; transition: opacity 0.2s;
         }
         .validate-btn:active { opacity: 0.7; }
         
-        .explanation-box {
-            display: none; margin-top: 16px; padding: 16px;
-            background-color: rgba(0, 122, 255, 0.05);
-            border-left: 3px solid var(--primary-color);
-            border-radius: 8px; font-size: 0.9em;
-        }
+        .explanation-box { display: none; margin-top: 16px; padding: 16px; background-color: rgba(0, 122, 255, 0.05); border-left: 3px solid var(--primary-color); border-radius: 8px; font-size: 0.9em; }
         .explanation-title { font-weight: 600; color: var(--primary-color); margin-bottom: 8px; }
 
         .submit-html-btn {
-            display: none; width: 100%; padding: 16px;
-            background-color: var(--primary-color); color: var(--primary-text);
-            border: none; border-radius: 12px; font-size: 1.1em; font-weight: 600;
-            cursor: pointer; margin-top: 20px;
+            display: none; width: 100%; padding: 16px; background-color: var(--primary-color); color: var(--primary-text);
+            border: none; border-radius: 12px; font-size: 1.1em; font-weight: 600; cursor: pointer; margin-top: 20px;
         }
 
         /* ----- OVERLAY DE CALIFICACIÓN ----- */
         .overlay {
             position: fixed; inset: 0; z-index: 1000;
-            background: rgba(0, 0, 0, 0.6);
-            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
             display: flex; flex-direction: column; align-items: center; justify-content: center;
-            opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
-            padding: 20px;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s ease; padding: 20px;
         }
         .overlay.active { opacity: 1; pointer-events: all; }
         
         .overlay-content {
-            background: var(--card-bg); width: 100%; max-width: 400px;
-            padding: 32px 24px; border-radius: 24px; text-align: center;
-            transform: scale(0.95); opacity: 0; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            background: var(--card-bg); width: 100%; max-width: 400px; padding: 32px 24px; border-radius: 24px;
+            text-align: center; transform: scale(0.95); opacity: 0; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3); position: relative; overflow: hidden;
         }
         .overlay.active .overlay-content { transform: scale(1); opacity: 1; }
+
+        /* Para el temblor en rojo si reprueba */
+        .overlay-content.fail-glow {
+            animation: failShake 0.6s cubic-bezier(.36,.07,.19,.97) both;
+            border: 2px solid var(--error-color);
+            box-shadow: 0 0 30px rgba(255, 59, 48, 0.3);
+        }
 
         .overlay-icon { font-size: 4em; margin-bottom: 8px; }
         .overlay-title { font-size: 1.5em; font-weight: 700; margin-bottom: 8px; }
         .overlay-score { font-size: 2.5em; font-weight: 800; color: var(--primary-color); margin-bottom: 4px; line-height: 1; }
-        .overlay-text { font-size: 1em; color: var(--hint-color); margin-bottom: 24px; }
+        .overlay-time-result { font-size: 0.9em; font-weight: 600; color: var(--hint-color); margin-bottom: 24px; display: flex; align-items: center; justify-content: center; gap: 5px; }
 
         .overlay-buttons { display: flex; flex-direction: column; gap: 10px; }
         
         .anim-perfect { animation: pulseIcon 2s ease-in-out infinite; }
-        .anim-bad { animation: shakeIcon 0.5s cubic-bezier(.36,.07,.19,.97) both; }
 
         @keyframes pulseIcon {
             0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.1); }
+            50% { transform: scale(1.1); filter: drop-shadow(0 0 10px rgba(52, 199, 89, 0.5)); }
         }
-        @keyframes shakeIcon {
+        @keyframes failShake {
             10%, 90% { transform: translate3d(-2px, 0, 0); }
             20%, 80% { transform: translate3d(4px, 0, 0); }
             30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
@@ -380,7 +263,7 @@
 
 <div class="container">
     
-    <!-- PANTALLA 1: CONFIGURACIÓN INICIAL -->
+    <!-- PANTALLA 1: SETUP -->
     <div id="setup-view" class="view active">
         <div class="setup-header">
             <h1>EVALUACIÓN SAP - SAFE</h1>
@@ -404,14 +287,14 @@
         <button class="btn-start btn-secondary" onclick="startQuiz(true)">Comenzar en Modo Aleatorio</button>
     </div>
 
-
     <!-- PANTALLA 2: EXAMEN -->
     <div id="quiz-view" class="view">
         <div class="quiz-top-bar">
             <button class="btn-back" onclick="goBackToSetup()">
-                <span>←</span> Configuración
+                <span>←</span> Atrás
             </button>
-            <div id="status-badge" class="status-badge">Modo Repaso</div>
+            <div id="timer" class="timer-badge">⏱ <span id="timer-text">00:00</span></div>
+            <div id="status-badge" class="status-badge">📚 Repaso</div>
         </div>
         
         <div id="quiz-container"></div>
@@ -421,16 +304,16 @@
 
 </div>
 
-<!-- OVERLAY DE CALIFICACIÓN -->
+<!-- OVERLAY RESULTADOS -->
 <div id="result-overlay" class="overlay">
-    <div class="overlay-content">
+    <div id="overlay-card" class="overlay-content">
         <div id="overlay-icon" class="overlay-icon"></div>
         <div id="overlay-title" class="overlay-title"></div>
         <div id="overlay-score" class="overlay-score"></div>
-        <div class="overlay-text">Puntuación Final</div>
+        <div class="overlay-time-result">⏱ Tiempo: <span id="overlay-time-val"></span></div>
         <div class="overlay-buttons">
             <button class="btn-start btn-secondary" style="margin:0;" onclick="closeOverlay()">Ver mis respuestas</button>
-            <button id="overlay-review-wrong" class="btn-start btn-primary" style="display: none; margin:0;" onclick="startReviewFromOverlay()">Repasar respuestas incorrectas</button>
+            <button id="overlay-review-wrong" class="btn-start btn-primary" style="display: none; margin:0;" onclick="startReviewFromOverlay()">Repasar incorrectas</button>
         </div>
     </div>
 </div>
@@ -447,7 +330,31 @@
         tg.MainButton.onClick(() => { checkAllAnswers(); });
     }
 
-    // WEB AUDIO API PARA SONIDOS
+    // --- MANEJO DEL CRONÓMETRO ---
+    let timerInterval;
+    let secondsElapsed = 0;
+
+    function startTimer() {
+        clearInterval(timerInterval);
+        secondsElapsed = 0;
+        updateTimerDisplay();
+        timerInterval = setInterval(() => {
+            secondsElapsed++;
+            updateTimerDisplay();
+        }, 1000);
+    }
+
+    function stopTimer() {
+        clearInterval(timerInterval);
+    }
+
+    function updateTimerDisplay() {
+        const m = Math.floor(secondsElapsed / 60).toString().padStart(2, '0');
+        const s = (secondsElapsed % 60).toString().padStart(2, '0');
+        document.getElementById('timer-text').innerText = `${m}:${s}`;
+    }
+
+    // --- MANEJO DE AUDIO ---
     const AudioContext = window.AudioContext || window.webkitAudioContext;
     let audioCtx;
 
@@ -485,237 +392,53 @@
         }
     }
 
-    // AQUI ESTÁN TUS PREGUNTAS Y RESPUESTAS EXACTAMENTE IGUAL AL PRIMER CÓDIGO
+    // --- ANIMACIÓN DE CONFETI PROFESIONAL ---
+    function shootConfetti() {
+        var duration = 3 * 1000;
+        var animationEnd = Date.now() + duration;
+        var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 9999 };
+
+        function randomInRange(min, max) { return Math.random() * (max - min) + min; }
+
+        var interval = setInterval(function() {
+            var timeLeft = animationEnd - Date.now();
+            if (timeLeft <= 0) { return clearInterval(interval); }
+            var particleCount = 50 * (timeLeft / duration);
+            confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+            confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+        }, 250);
+    }
+
+    // --- PREGUNTAS (INTACTAS) ---
     const examData = [
-        {
-            type: "multi",
-            question: "Los campos obligatorios que solicita la transacción CO60 para buscar 'Instrucciones de Producción' con variante son:",
-            options: [
-                { text: "CENTRO", isCorrect: true },
-                { text: "TIPO DE PACIENTE", isCorrect: false },
-                { text: "PISO", isCorrect: false },
-                { text: "RECURSO", isCorrect: true },
-                { text: "FECHA DE INICIO PROGRAMADO", isCorrect: true }
-            ]
-        },
-        {
-            type: "multi",
-            question: "Transacciones para crear un lote de inspección para muestreos microbiológicos son:",
-            options: [
-                { text: "QA01", isCorrect: true },
-                { text: "QA33", isCorrect: true },
-                { text: "ZPPSF14", isCorrect: false },
-                { text: "VL10A", isCorrect: false },
-                { text: "MIGO", isCorrect: false }
-            ]
-        },
-        {
-            type: "multi",
-            question: "Transacciones para verificar la existencia de insumos y materiales para la preparación de mezclas estériles:",
-            options: [
-                { text: "MMBE", isCorrect: true },
-                { text: "ZPPSF14", isCorrect: false },
-                { text: "VL06F", isCorrect: false },
-                { text: "MB52", isCorrect: true },
-                { text: "MB1A", isCorrect: false }
-            ]
-        },
-        {
-            type: "single",
-            question: "¿En qué estatus queda la orden de proceso en la CO60 cuando se termina una mezcla y no se le da Cerrar?",
-            options: [
-                { text: "Nuevo", isCorrect: false },
-                { text: "En tratamiento", isCorrect: true },
-                { text: "Concluido", isCorrect: false }
-            ]
-        },
-        {
-            type: "single",
-            question: "Al validar el acondicionado de una mezcla, ¿Qué sucede de acuerdo a la clase de movimiento?",
-            options: [
-                { text: "Se planea para su preparación", isCorrect: false },
-                { text: "Se entrega a almacén virtual de PT01", isCorrect: true },
-                { text: "Se prepara para fase acondicionado", isCorrect: false }
-            ]
-        },
-        {
-            type: "single",
-            question: "¿Qué clase de movimiento de material utiliza el sistema para notificar los materiales (medicamentos, diluente y/o contenedor) solicitados en la orden de un oncológico, antimicrobiano o NPT?",
-            options: [
-                { text: "311", isCorrect: false },
-                { text: "261", isCorrect: true },
-                { text: "101", isCorrect: false }
-            ]
-        },
-        {
-            type: "single",
-            question: "Se requiere crear una entrega para todos los pedidos de un servicio y existe entre ellos uno cuya notificación se grabó con errores. ¿Qué sucede, al presionar el botón 'fondo' en la transacción VL10A?",
-            options: [
-                { text: "El sistema crea la entrega para los pedidos del servicio, excepto para el que tiene error.", isCorrect: false },
-                { text: "El sistema no crea la entrega para ningún pedido del servicio.", isCorrect: true },
-                { text: "El sistema crea la entrega para los pedidos del servicio, pero no permite facturarlo.", isCorrect: false }
-            ]
-        },
-        {
-            type: "single",
-            question: "Los pasos por realizar en las notificaciones de las órdenes de SAFE, que requieren movimientos de mercancías son:",
-            options: [
-                { text: "Datos reales, determinar lotes, Movimientos de Mercancías, contabilizar.", isCorrect: false },
-                { text: "Movimientos de mercancías, Datos Reales, determinar lotes, contabilizar.", isCorrect: false },
-                { text: "Datos reales, Movimientos de mercancías, determinar lotes, contabilizar.", isCorrect: true }
-            ]
-        },
-        {
-            type: "single",
-            question: "¿Qué clase de movimiento de material utiliza el sistema al Grabar la notificación salida de mezcla?",
-            options: [
-                { text: "261", isCorrect: false },
-                { text: "311", isCorrect: false },
-                { text: "101", isCorrect: true }
-            ]
-        },
-        {
-            type: "single",
-            question: "¿En qué TXN se crea la Entrega de los pedidos?",
-            options: [
-                { text: "VA02", isCorrect: false },
-                { text: "VL02N", isCorrect: false },
-                { text: "VL10A", isCorrect: true }
-            ]
-        },
-        {
-            type: "single",
-            question: "La fase de los medicamentos solicitados frascos por separado para una mezcla de NPT ¿Quién y dónde debe notificarlos?",
-            options: [
-                { text: "El farmacéutico y/o Aux. farmacéutico que prepara la fase principal, dentro de áreas asépticas.", isCorrect: false },
-                { text: "El farmacéutico y/o Aux. farmacéutico que acondiciona, en el área de acondicionado.", isCorrect: true },
-                { text: "El supervisor, en el arqueo de inventario.", isCorrect: false }
-            ]
-        },
-        {
-            type: "single",
-            question: "Al guardar la notificación de la preparación de dosis estándar, ¿Qué sucede de acuerdo a la clase de movimiento?",
-            options: [
-                { text: "Se planea para su preparación", isCorrect: false },
-                { text: "Se entrega a almacén virtual de PT02", isCorrect: true },
-                { text: "Se entrega a almacén virtual de PT01.", isCorrect: false }
-            ]
-        },
-        {
-            type: "multi",
-            question: "En la transacción ZMM004 cuáles son los campos obligatorios:",
-            options: [
-                { text: "CENTRO", isCorrect: true },
-                { text: "PISO", isCorrect: false },
-                { text: "CAMA", isCorrect: false },
-                { text: "FECHA DE LIBERACIÓN", isCorrect: true },
-                { text: "TIPO DE PACIENTE", isCorrect: true }
-            ]
-        },
-        {
-            type: "single",
-            question: "¿Cuál es la TXN que se utiliza para la impresión de etiquetas de Oncológicos?",
-            options: [
-                { text: "ZCO60_ONCO", isCorrect: false },
-                { text: "ZM003_ONCO", isCorrect: false },
-                { text: "ZMM003_ONCO", isCorrect: true }
-            ]
-        },
-        {
-            type: "single",
-            question: "En transacción ZCO60, al notificar la salida, si edita el campo 'Cantidad buena' por un número menor al total de piezas a validar, el tipo de notificación será:",
-            options: [
-                { text: "Notificación final automática", isCorrect: false },
-                { text: "Notificación final", isCorrect: false },
-                { text: "Notificación parcial", isCorrect: true }
-            ]
-        },
-        {
-            type: "single",
-            question: "En la VL10A el Causante o Ped. Estándar SAFE se refiera a:",
-            options: [
-                { text: "Pedido SAP", isCorrect: true },
-                { text: "Orden de Proceso", isCorrect: false },
-                { text: "Puerto de expedición", isCorrect: false }
-            ]
-        },
-        {
-            type: "single",
-            question: "El Recurso Materiales por Separado son para notificar la presentación:",
-            options: [
-                { text: "NAFA", isCorrect: false },
-                { text: "NAFC", isCorrect: true },
-                { text: "NAFCO", isCorrect: false }
-            ]
-        },
-        {
-            type: "multi",
-            question: "Selecciona los estatus que pueden tener las instrucciones de producción en la CO60 (Subraya 3 de 7):",
-            options: [
-                { text: "A CERRAR", isCorrect: true },
-                { text: "EN TRATAMIENTO", isCorrect: true },
-                { text: "LIBERADO", isCorrect: false },
-                { text: "PLANIFICADO", isCorrect: false },
-                { text: "NUEVO", isCorrect: true }
-            ]
-        },
-        {
-            type: "order",
-            question: "EJERCICIO PRÁCTICO 1: Ordenar cronológicamente los pasos a seguir para notificar Acondicionado y Salida - FASE LÍPIDOS.",
-            correctOrder: [
-                "Seleccionar la fase de 'Acondicionado de lípidos' y presionar el botón 'Instrucciones de producción'",
-                "Presionar el botón de 'Notificar Acondicionado'.",
-                "Presionar el botón 'Guardar' (Acond. Lípidos)",
-                "Escanear el ID de los Lípidos. (Acond. Lípidos)",
-                "Ingresar el nombre de la impresora para la impresión de etiquetas de los lípidos y 'Aceptar'.",
-                "Presionar el botón 'Cerrar'. (Acond Lípidos.)"
-            ]
-        },
-        {
-            type: "order",
-            question: "EJERCICIO PRÁCTICO 1: Ordenar cronológicamente los pasos - FASE MEZCLA.",
-            correctOrder: [
-                "Ingresar a la TXN ZCO60 y escanear el ID de la Mezcla.",
-                "Seleccionar la fase de 'acondicionado de Mezclas' y presionar el botón 'Instrucciones de producción'.",
-                "Presionar el botón de 'Notificar Acondicionado'.",
-                "Presionar el botón 'Guardar' (Acond. Mezcla).",
-                "Escanear ID de la Mezcla (Acond. Mezcla).",
-                "Ingresar el nombre de la impresora para la impresión de etiquetas de la Mezcla y 'Aceptar'.",
-                "Tomar las etiquetas de la impresora y pegar 1 en el contenedor primario y la otra en el contenedor secundario y presionar el botón 'cerrar' (Acond mezcla)."
-            ]
-        },
-        {
-            type: "order",
-            question: "EJERCICIO PRÁCTICO 1: Ordenar cronológicamente los pasos - FASE VALIDACIÓN.",
-            correctOrder: [
-                "Seleccionar la fase de Salida de la Mezcla y presionar el botón 'Instrucciones de producción'.",
-                "Presionar el botón 'Notificar Bolo'.",
-                "Presionar el botón 'Guardar' (Salida de la Mezcla)",
-                "Escanear ID de la Mezcla. (Salida de la Mezcla)",
-                "Escanear etiqueta 1 y 2 de la Mezcla y verificar que aparezca el mensaje de 'Acondicionado correcto'.",
-                "Escanear ID de los lípidos. (Salida de la Mezcla)",
-                "Escanear etiqueta 1 y 2 de las Lípidos y verificar que aparezca el mensaje de 'Acondicionado correcto'.",
-                "Presionar el botón 'Cerrar'. (Salida de la Mezcla)"
-            ]
-        },
-        {
-            type: "order",
-            question: "EJERCICIO PRÁCTICO 3: Ordenar los pasos para la generación de la entrega.",
-            correctOrder: [
-                "Ingresar en la TXN VL10.",
-                "Colocar el pto. de expedición (8403 - ONCO, 8404 - ANTI, 8402 - NPT) y la fecha de entrega.",
-                "Identificar nuestro causante (Pedido SAP) de interés.",
-                "Seleccionar y presionar 'Fondo'.",
-                "Se generará un número de entrega."
-            ]
-        }
+        { type: "multi", question: "Los campos obligatorios que solicita la transacción CO60 para buscar 'Instrucciones de Producción' con variante son:", options: [{ text: "CENTRO", isCorrect: true }, { text: "TIPO DE PACIENTE", isCorrect: false }, { text: "PISO", isCorrect: false }, { text: "RECURSO", isCorrect: true }, { text: "FECHA DE INICIO PROGRAMADO", isCorrect: true }] },
+        { type: "multi", question: "Transacciones para crear un lote de inspección para muestreos microbiológicos son:", options: [{ text: "QA01", isCorrect: true }, { text: "QA33", isCorrect: true }, { text: "ZPPSF14", isCorrect: false }, { text: "VL10A", isCorrect: false }, { text: "MIGO", isCorrect: false }] },
+        { type: "multi", question: "Transacciones para verificar la existencia de insumos y materiales para la preparación de mezclas estériles:", options: [{ text: "MMBE", isCorrect: true }, { text: "ZPPSF14", isCorrect: false }, { text: "VL06F", isCorrect: false }, { text: "MB52", isCorrect: true }, { text: "MB1A", isCorrect: false }] },
+        { type: "single", question: "¿En qué estatus queda la orden de proceso en la CO60 cuando se termina una mezcla y no se le da Cerrar?", options: [{ text: "Nuevo", isCorrect: false }, { text: "En tratamiento", isCorrect: true }, { text: "Concluido", isCorrect: false }] },
+        { type: "single", question: "Al validar el acondicionado de una mezcla, ¿Qué sucede de acuerdo a la clase de movimiento?", options: [{ text: "Se planea para su preparación", isCorrect: false }, { text: "Se entrega a almacén virtual de PT01", isCorrect: true }, { text: "Se prepara para fase acondicionado", isCorrect: false }] },
+        { type: "single", question: "¿Qué clase de movimiento de material utiliza el sistema para notificar los materiales (medicamentos, diluente y/o contenedor) solicitados en la orden de un oncológico, antimicrobiano o NPT?", options: [{ text: "311", isCorrect: false }, { text: "261", isCorrect: true }, { text: "101", isCorrect: false }] },
+        { type: "single", question: "Se requiere crear una entrega para todos los pedidos de un servicio y existe entre ellos uno cuya notificación se grabó con errores. ¿Qué sucede, al presionar el botón 'fondo' en la transacción VL10A?", options: [{ text: "El sistema crea la entrega para los pedidos del servicio, excepto para el que tiene error.", isCorrect: false }, { text: "El sistema no crea la entrega para ningún pedido del servicio.", isCorrect: true }, { text: "El sistema crea la entrega para los pedidos del servicio, pero no permite facturarlo.", isCorrect: false }] },
+        { type: "single", question: "Los pasos por realizar en las notificaciones de las órdenes de SAFE, que requieren movimientos de mercancías son:", options: [{ text: "Datos reales, determinar lotes, Movimientos de Mercancías, contabilizar.", isCorrect: false }, { text: "Movimientos de mercancías, Datos Reales, determinar lotes, contabilizar.", isCorrect: false }, { text: "Datos reales, Movimientos de mercancías, determinar lotes, contabilizar.", isCorrect: true }] },
+        { type: "single", question: "¿Qué clase de movimiento de material utiliza el sistema al Grabar la notificación salida de mezcla?", options: [{ text: "261", isCorrect: false }, { text: "311", isCorrect: false }, { text: "101", isCorrect: true }] },
+        { type: "single", question: "¿En qué TXN se crea la Entrega de los pedidos?", options: [{ text: "VA02", isCorrect: false }, { text: "VL02N", isCorrect: false }, { text: "VL10A", isCorrect: true }] },
+        { type: "single", question: "La fase de los medicamentos solicitados frascos por separado para una mezcla de NPT ¿Quién y dónde debe notificarlos?", options: [{ text: "El farmacéutico y/o Aux. farmacéutico que prepara la fase principal, dentro de áreas asépticas.", isCorrect: false }, { text: "El farmacéutico y/o Aux. farmacéutico que acondiciona, en el área de acondicionado.", isCorrect: true }, { text: "El supervisor, en el arqueo de inventario.", isCorrect: false }] },
+        { type: "single", question: "Al guardar la notificación de la preparación de dosis estándar, ¿Qué sucede de acuerdo a la clase de movimiento?", options: [{ text: "Se planea para su preparación", isCorrect: false }, { text: "Se entrega a almacén virtual de PT02", isCorrect: true }, { text: "Se entrega a almacén virtual de PT01.", isCorrect: false }] },
+        { type: "multi", question: "En la transacción ZMM004 cuáles son los campos obligatorios:", options: [{ text: "CENTRO", isCorrect: true }, { text: "PISO", isCorrect: false }, { text: "CAMA", isCorrect: false }, { text: "FECHA DE LIBERACIÓN", isCorrect: true }, { text: "TIPO DE PACIENTE", isCorrect: true }] },
+        { type: "single", question: "¿Cuál es la TXN que se utiliza para la impresión de etiquetas de Oncológicos?", options: [{ text: "ZCO60_ONCO", isCorrect: false }, { text: "ZM003_ONCO", isCorrect: false }, { text: "ZMM003_ONCO", isCorrect: true }] },
+        { type: "single", question: "En transacción ZCO60, al notificar la salida, si edita el campo 'Cantidad buena' por un número menor al total de piezas a validar, el tipo de notificación será:", options: [{ text: "Notificación final automática", isCorrect: false }, { text: "Notificación final", isCorrect: false }, { text: "Notificación parcial", isCorrect: true }] },
+        { type: "single", question: "En la VL10A el Causante o Ped. Estándar SAFE se refiera a:", options: [{ text: "Pedido SAP", isCorrect: true }, { text: "Orden de Proceso", isCorrect: false }, { text: "Puerto de expedición", isCorrect: false }] },
+        { type: "single", question: "El Recurso Materiales por Separado son para notificar la presentación:", options: [{ text: "NAFA", isCorrect: false }, { text: "NAFC", isCorrect: true }, { text: "NAFCO", isCorrect: false }] },
+        { type: "multi", question: "Selecciona los estatus que pueden tener las instrucciones de producción en la CO60 (Subraya 3 de 7):", options: [{ text: "A CERRAR", isCorrect: true }, { text: "EN TRATAMIENTO", isCorrect: true }, { text: "LIBERADO", isCorrect: false }, { text: "PLANIFICADO", isCorrect: false }, { text: "NUEVO", isCorrect: true }] },
+        { type: "order", question: "EJERCICIO PRÁCTICO 1: Ordenar cronológicamente los pasos a seguir para notificar Acondicionado y Salida - FASE LÍPIDOS.", correctOrder: ["Seleccionar la fase de 'Acondicionado de lípidos' y presionar el botón 'Instrucciones de producción'", "Presionar el botón de 'Notificar Acondicionado'.", "Presionar el botón 'Guardar' (Acond. Lípidos)", "Escanear el ID de los Lípidos. (Acond. Lípidos)", "Ingresar el nombre de la impresora para la impresión de etiquetas de los lípidos y 'Aceptar'.", "Presionar el botón 'Cerrar'. (Acond Lípidos.)"] },
+        { type: "order", question: "EJERCICIO PRÁCTICO 1: Ordenar cronológicamente los pasos - FASE MEZCLA.", correctOrder: ["Ingresar a la TXN ZCO60 y escanear el ID de la Mezcla.", "Seleccionar la fase de 'acondicionado de Mezclas' y presionar el botón 'Instrucciones de producción'.", "Presionar el botón de 'Notificar Acondicionado'.", "Presionar el botón 'Guardar' (Acond. Mezcla).", "Escanear ID de la Mezcla (Acond. Mezcla).", "Ingresar el nombre de la impresora para la impresión de etiquetas de la Mezcla y 'Aceptar'.", "Tomar las etiquetas de la impresora y pegar 1 en el contenedor primario y la otra en el contenedor secundario y presionar el botón 'cerrar' (Acond mezcla)."] },
+        { type: "order", question: "EJERCICIO PRÁCTICO 1: Ordenar cronológicamente los pasos - FASE VALIDACIÓN.", correctOrder: ["Seleccionar la fase de Salida de la Mezcla y presionar el botón 'Instrucciones de producción'.", "Presionar el botón 'Notificar Bolo'.", "Presionar el botón 'Guardar' (Salida de la Mezcla)", "Escanear ID de la Mezcla. (Salida de la Mezcla)", "Escanear etiqueta 1 y 2 de la Mezcla y verificar que aparezca el mensaje de 'Acondicionado correcto'.", "Escanear ID de los lípidos. (Salida de la Mezcla)", "Escanear etiqueta 1 y 2 de las Lípidos y verificar que aparezca el mensaje de 'Acondicionado correcto'.", "Presionar el botón 'Cerrar'. (Salida de la Mezcla)"] },
+        { type: "order", question: "EJERCICIO PRÁCTICO 3: Ordenar los pasos para la generación de la entrega.", correctOrder: ["Ingresar en la TXN VL10.", "Colocar el pto. de expedición (8403 - ONCO, 8404 - ANTI, 8402 - NPT) y la fecha de entrega.", "Identificar nuestro causante (Pedido SAP) de interés.", "Seleccionar y presionar 'Fondo'.", "Se generará un número de entrega."] }
     ];
 
     let currentQuestions = [];
     let questionsToReview = [];
     let isReviewMode = false;
 
-    // Manejo de Vistas (Pantallas)
     function showView(viewId) {
         document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
         document.getElementById(viewId).classList.add('active');
@@ -726,24 +449,22 @@
         currentQuestions = [...examData];
         isReviewMode = false;
         document.getElementById('status-badge').style.display = 'none';
+        document.getElementById('timer').style.display = 'flex';
         
         if (isRandom) shuffleArray(currentQuestions);
         
         renderQuiz();
         showView('quiz-view');
+        startTimer(); // INICIAR CRONÓMETRO
         
-        if (isTelegramApp) {
-            tg.MainButton.show();
-        } else {
-            document.getElementById('submitBtnHtml').style.display = 'block';
-        }
+        if (isTelegramApp) { tg.MainButton.show(); } 
+        else { document.getElementById('submitBtnHtml').style.display = 'block'; }
     }
 
     function goBackToSetup() {
+        stopTimer(); // DETENER CRONÓMETRO
         showView('setup-view');
-        if (isTelegramApp) {
-            tg.MainButton.hide();
-        }
+        if (isTelegramApp) { tg.MainButton.hide(); }
     }
 
     function shuffleArray(array) {
@@ -771,7 +492,6 @@
                 html += `<div class="options-list">`;
                 
                 let opts = [...q.options];
-                // Siempre mezclamos las opciones internamente para mayor dinamismo
                 shuffleArray(opts);
 
                 opts.forEach((opt, optIndex) => {
@@ -864,13 +584,13 @@
 
     function checkAllAnswers() {
         initAudio(); 
+        stopTimer(); // DETENER CRONÓMETRO AL FINALIZAR
         
         const cards = document.querySelectorAll('.question-card');
         let correctCount = 0;
         questionsToReview = [];
 
         cards.forEach(card => {
-            // Validar visualmente si la opción está activada
             if(document.getElementById('toggleValidationCheck').checked){
                 const btn = card.querySelector('.validate-btn');
                 if(btn) checkSingleAnswer(btn); 
@@ -904,34 +624,40 @@
 
     function showOverlay(correct, total) {
         const overlay = document.getElementById('result-overlay');
+        const card = document.getElementById('overlay-card');
         const icon = document.getElementById('overlay-icon');
         const title = document.getElementById('overlay-title');
         const score = document.getElementById('overlay-score');
         const reviewBtn = document.getElementById('overlay-review-wrong');
         
+        // Poner tiempo en la tarjeta
+        document.getElementById('overlay-time-val').innerText = document.getElementById('timer-text').innerText;
+        
         const percentage = correct / total;
         icon.className = 'overlay-icon'; 
+        card.className = 'overlay-content'; // Reset card animation
         score.innerHTML = `${correct} / ${total}`;
 
         if (percentage === 1) {
-            icon.innerHTML = '✨';
-            title.innerHTML = '¡Perfecto!';
+            icon.innerHTML = '🏆';
+            title.innerHTML = '¡Examen Perfecto!';
             title.style.color = 'var(--success-color)';
             icon.classList.add('anim-perfect');
             reviewBtn.style.display = 'none';
             playSound('perfect');
-        } else if (percentage >= 0.6) {
+            shootConfetti(); // LANZAR CONFETI
+        } else if (percentage >= 0.7) {
             icon.innerHTML = '👍';
-            title.innerHTML = '¡Muy bien!';
+            title.innerHTML = '¡Aprobado!';
             title.style.color = 'var(--primary-color)';
-            icon.classList.add('anim-perfect'); // Reuse soft animation
+            icon.classList.add('anim-perfect'); 
             reviewBtn.style.display = 'block';
             playSound('good');
         } else {
-            icon.innerHTML = '📖';
-            title.innerHTML = 'Sigue practicando';
+            icon.innerHTML = '⚠️';
+            title.innerHTML = 'Necesitas repasar';
             title.style.color = 'var(--error-color)';
-            icon.classList.add('anim-bad');
+            card.classList.add('fail-glow'); // Efecto brillo rojo tembloroso
             reviewBtn.style.display = 'block';
             playSound('bad');
         }
@@ -941,7 +667,6 @@
 
     function closeOverlay() {
         document.getElementById('result-overlay').classList.remove('active');
-        // Desplazar a la primera tarjeta que estuvo mal para que la vea
         const firstIncorrect = document.querySelector('.incorrect');
         if(firstIncorrect) {
             firstIncorrect.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -956,7 +681,10 @@
         
         currentQuestions = [...questionsToReview];
         isReviewMode = true;
+        
+        // Configuraciones de UI para el modo repaso
         document.getElementById('status-badge').style.display = 'block';
+        document.getElementById('timer').style.display = 'none'; // Ocultamos cronómetro en repaso
         
         renderQuiz();
         window.scrollTo({ top: 0, behavior: 'smooth' });
